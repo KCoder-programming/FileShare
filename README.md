@@ -66,6 +66,6 @@ https://github.com/KCoder-programming/FileShare/releases
 ---
 
 ## License
-[**MIT License**](https://github.com/KCoder-programming/FileShare?tab=MIT-1-ov-file)
+[**MIT License**](https://github.com/KCoder-programming/FileShare/blob/v2.0.0/LICENSE)
 
 Copyright (c) 2026 KCoder-programming
