@@ -1,16 +1,15 @@
-__version__ = 'v1.0.0'
+__version__ = 'v2.0.0'
 
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, send_from_directory
 from os import path, listdir, makedirs, remove
 from qrcode import make
 from werkzeug.utils import secure_filename
 from urllib.parse import unquote
-from threading import Thread
-from time import sleep
-import webview
 import socket
 import sys
-
+import webview
+from time import sleep
+from threading import Thread
 
 def get_local_ipv4_address():
     try:
@@ -29,7 +28,6 @@ def get_resource_path(relative_path):
 
 def run_app(ip):
     app.run(port=5000, host=ip)
-
 
 app = Flask(__name__, static_folder=get_resource_path("static"), template_folder=get_resource_path("templates"))
 
@@ -51,14 +49,23 @@ def home():
 @app.route('/delete/<file>')
 def delete(file):
     filename = secure_filename(unquote(file))
-
     full_path = get_resource_path(path.join("static", "uploaded_files", filename))
 
     if path.exists(full_path):
         remove(full_path)
         return redirect('/')
     else:
-        return(f"The file '{file}' does not exist.<br><a href='/'>Home</a>")  
+        return(f"The file '{file}' does not exist.<br><a href='/'>Home</a>") 
+
+@app.route('/download/<file>')
+def download(file):
+    filename = secure_filename(unquote(file))
+    full_path = get_resource_path(path.join("static", "uploaded_files"))
+
+    if path.exists(full_path):
+        return send_from_directory(full_path, filename, as_attachment=True)
+    else:
+        return(f"The file '{file}' does not exist.<br><a href='/'>Home</a>")
 
 @app.route('/about')
 def about():
@@ -70,17 +77,18 @@ def upload():
 
 @app.route('/upload/submit', methods = ["POST"])
 def upload_submit():
-    files = request.files.getlist('file')
-    for file in files:
-        if file and file.filename !="":
-            filename = secure_filename(file.filename)
-            name, ext = path.splitext(filename)
-            counter = 1
-            while path.exists(get_resource_path(path.join("static", "uploaded_files", filename))):
-                filename = f"{name}({counter}){ext}"
-                counter += 1
-            file.save(get_resource_path(path.join("static", "uploaded_files", filename)))
-    return redirect('/')
+    file = request.files.get('file')
+    if file and file.filename !="":
+        filename = secure_filename(file.filename)
+        name, ext = path.splitext(filename)
+        counter = 1
+        while path.exists(get_resource_path(path.join("static", "uploaded_files", filename))):
+            filename = f"{name}_{counter}{ext}"
+            counter += 1
+        file.save(get_resource_path(path.join("static", "uploaded_files", filename)))
+        return "OK", 200
+    return "No File", 400
+
 
 if __name__=="__main__":
     ip = get_local_ipv4_address()
@@ -88,4 +96,4 @@ if __name__=="__main__":
 
     sleep(1)
     webview.create_window('FileShare', f"http://{ip}:5000/")
-    webview.start(icon=get_resource_path(path.join("static", "icon.ico")), gui='edgechromium')    #set: gui='qt' if in linux and install pyside or pyqt if you encounter error
+    webview.start(icon=get_resource_path(path.join("static", "icon.ico")), gui='edgechromium')
