@@ -3,14 +3,121 @@
 {% block title %}Share{% endblock %}
 
 {% block content %}
-    <h2>Share Page.</h2>
     <h4>
-    <form action="/upload/submit" method="post" enctype="multipart/form-data">
+    <form id="uploadForm" enctype="multipart/form-data">
         <label for="file">Upload file:</label><br><br>
         <input type="file" name="file" id="file" required multiple><br><br>
-        <input type="reset" value="Reset">&ensp;<input type="submit" value="Upload">
+        <div style="display: flex;">
+            <input type="reset" value="Reset">
+            &ensp;
+            <input type="submit" value="Upload">
+        </div>
     </form>
+    <div id="progressContainer" style="display: none; margin-top: 20px; width: 100%;">
+        <progress id="progressBar" value="0" max="100" style="width: 100%;"></progress>
+        <span id="statusText" style="font-size: 16px;"></span>
+        <br>
+        <span id="numText" style="font-size: 16px;"></span>
+    </div>
+    <ul id="fileStatusList"></ul>
     <br><br>
     <a href="/">Home</a>
     </h4>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        const numText = document.getElementById('numText');
+        const fileListUI = document.getElementById("fileStatusList");
+
+        let totalBytes = 0;
+        let uploadedBytes = 0;
+
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+
+            totalBytes = 0;
+            uploadedBytes = 0;
+            progressBar.value = 0;
+
+            const files = document.getElementById('file').files;
+            const total = files.length;
+
+            statusText.innerText = "Starting...";
+            numText.innerText = "Loading...";
+            fileListUI.innerHTML = "";
+            progressContainer.style.display = 'block';
+            for (let file of files) {
+                totalBytes += file.size;
+            }
+
+            for (let i = 0; i < total; i++) {
+                let file = files[i];
+                
+                let li = document.createElement("li");
+                li.textContent = `${file.name} - Waiting`;
+                fileListUI.appendChild(li);
+                li.scrollIntoView({ behavior: "smooth", block: "center" });
+
+                numText.innerText = `Uploading file ${i + 1} of ${total}`;
+
+                await uploadSingleFile(file, li);
+            }
+
+            statusText.innerText = "Upload completed ✅";
+            numText.innerText = `Uploaded file ${total} of ${total}`;
+            progressBar.value = 100;
+            form.reset();
+        });
+
+
+        function uploadSingleFile(file, listItem) {
+            return new Promise((resolve) => {
+                let formData = new FormData();
+                formData.append("file", file);
+
+                let xhr = new XMLHttpRequest();
+                xhr.open("POST", "/upload/submit", true);
+
+                let lastLoaded = 0;
+
+                xhr.upload.onprogress = function(e) {
+                    if (e.lengthComputable) {
+                        let percent = (e.loaded / e.total) * 100;
+                        listItem.textContent = `${file.name} - ${Math.round(percent)}%`;
+
+                        // 🔥 Calculate delta (new bytes uploaded)
+                        let delta = e.loaded - lastLoaded;
+                        lastLoaded = e.loaded;
+
+                        uploadedBytes += delta;
+
+                        // 🔥 Combined progress
+                        let totalPercent = totalBytes > 0 ? (uploadedBytes / totalBytes) * 100 : 0;
+                        progressBar.value = totalPercent;
+
+                        statusText.innerText = `Uploading... ${Math.round(totalPercent)}%`;
+                    }
+                };
+
+                xhr.onload = function() {
+                    if (xhr.status === 200) {
+                        listItem.textContent = `${file.name} - ✅ Done`;
+                    } else {
+                        listItem.textContent = `${file.name} - ❌ Failed`;
+                    }
+                    resolve();
+                };
+
+                xhr.onerror = function() {
+                    listItem.textContent = `${file.name} - ❌ Error`;
+                    resolve();
+                };
+
+                xhr.send(formData);
+            });
+        }
+    </script>
 {% endblock %}
