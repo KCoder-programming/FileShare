@@ -60,12 +60,12 @@ https://github.com/KCoder-programming/FileShare/releases
 ---
 
 ### Screenshots:
-<img width="686" height="551" alt="image" src="https://github.com/user-attachments/assets/79e48e10-9b57-4e7d-a2f3-5ec348f78043" />
-<img width="686" height="631" alt="image" src="https://github.com/user-attachments/assets/129edc3a-efc2-4a7a-ba5a-98cd012a7214" />
+<img width="686" height="551" alt="image" src="https://github.com/user-attachments/assets/e64c5b93-36b4-4c3e-b85f-1183c93cf716" />
+<img width="686" height="631" alt="image" src="https://github.com/user-attachments/assets/e1b42be5-5351-4b46-926d-9db78905f19f" />
 
 ---
 
 ## License
 [**MIT License**](https://github.com/KCoder-programming/FileShare?tab=MIT-1-ov-file)
 
-Copyright (c) 2025 KCoder-programming
+Copyright (c) 2026 KCoder-programming
