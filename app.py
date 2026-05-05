@@ -1,4 +1,4 @@
-__version__ = 'v2.0.0'
+__version__ = 'v2.0.1'
 
 from flask import Flask, render_template, request, redirect, send_from_directory
 from os import path, listdir, makedirs, remove
